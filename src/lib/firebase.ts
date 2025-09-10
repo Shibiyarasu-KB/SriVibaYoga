@@ -18,4 +18,9 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-export { app, auth, db };
+const actionCodeSettings = {
+  url: typeof window !== 'undefined' ? `${window.location.origin}/login/confirm` : 'http://localhost:9002/login/confirm',
+  handleCodeInApp: true,
+};
+
+export { app, auth, db, actionCodeSettings };

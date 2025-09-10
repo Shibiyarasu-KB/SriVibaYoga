@@ -9,8 +9,9 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  sendSignInLinkToEmail,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { auth, actionCodeSettings } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ import { Calendar } from "../ui/calendar";
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
+  password: z.string().optional(),
 });
 
 const signupSchema = z.object({
@@ -52,6 +53,7 @@ type SignupData = z.infer<typeof signupSchema>;
 
 export default function AuthForm() {
   const [activeTab, setActiveTab] = useState("login");
+  const [isPasswordless, setIsPasswordless] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -68,19 +70,41 @@ export default function AuthForm() {
 
   const onLogin = async (data: LoginData) => {
     setIsLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
-      toast({ title: "Login successful!" });
-      const destination = data.email === "admin@admin.com" ? "/admin" : "/dashboard";
-      router.push(destination);
-    } catch (error: any) {
-      toast({
-        title: "Login failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
+    if (isPasswordless) {
+      try {
+        await sendSignInLinkToEmail(auth, data.email, actionCodeSettings);
+        window.localStorage.setItem('emailForSignIn', data.email);
+        toast({ title: "Check your email", description: "A sign-in link has been sent to your email address." });
+        router.push("/login/verify");
+      } catch (error: any) {
+        toast({
+          title: "Failed to send link",
+          description: error.message,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      if (!data.password) {
+        loginForm.setError("password", { type: "manual", message: "Password is required." });
+        setIsLoading(false);
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+        toast({ title: "Login successful!" });
+        const destination = data.email === "admin@admin.com" ? "/admin" : "/dashboard";
+        router.push(destination);
+      } catch (error: any) {
+        toast({
+          title: "Login failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -120,7 +144,6 @@ export default function AuthForm() {
     }
   }
 
-
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
       <TabsList className="grid w-full grid-cols-2">
@@ -143,22 +166,32 @@ export default function AuthForm() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={loginForm.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-                  <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!isPasswordless && (
+              <FormField
+                control={loginForm.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="••••••••" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign In
+              {isPasswordless ? "Send Sign-in Link" : "Sign In"}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              className="w-full"
+              onClick={() => setIsPasswordless(!isPasswordless)}
+            >
+              {isPasswordless ? "Sign in with password instead" : "Sign in with a link (no password)"}
             </Button>
           </form>
         </Form>
