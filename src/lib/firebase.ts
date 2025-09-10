@@ -18,7 +18,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const actionCodeSettings = {
-  url: typeof window !== 'undefined' ? `${window.location.origin}/login/confirm` : 'http://localhost:3000/login/confirm',
+  url: typeof window !== 'undefined' ? `${window.location.origin}/login/confirm` : 'http://localhost:9002/login/confirm',
   handleCodeInApp: true,
 };
 
