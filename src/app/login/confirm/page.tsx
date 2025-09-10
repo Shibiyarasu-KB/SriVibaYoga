@@ -12,7 +12,7 @@ export default function ConfirmPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
-  const [status, setStatus] = useState("Verifying...");
+  const [status, setStatus] = useState("Verifying your sign-in link...");
 
   useEffect(() => {
     const handleSignIn = async () => {
@@ -23,13 +23,14 @@ export default function ConfirmPage() {
         }
         
         if (!email) {
-          setStatus("Could not verify. Email not found.");
+          setStatus("Could not complete sign-in. Your email was not found in this browser session.");
           toast({ title: "Sign-in failed", description: "Email address not provided.", variant: "destructive" });
           router.push("/login");
           return;
         }
 
         try {
+          setStatus("Signing you in...");
           await signInWithEmailLink(auth, email, window.location.href);
           window.localStorage.removeItem("emailForSignIn");
           toast({ title: "Successfully signed in!" });
@@ -50,10 +51,10 @@ export default function ConfirmPage() {
           router.push("/login");
         }
       } else {
-        setStatus("Invalid sign-in link.");
+        setStatus("This does not appear to be a valid sign-in link.");
         toast({
           title: "Invalid Link",
-          description: "The sign-in link is invalid or has expired.",
+          description: "The sign-in link is invalid. Please try logging in again.",
           variant: "destructive",
         });
         router.push("/login");
