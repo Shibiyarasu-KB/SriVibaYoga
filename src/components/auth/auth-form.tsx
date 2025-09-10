@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -91,8 +92,10 @@ export default function AuthForm() {
   }
 
   useEffect(() => {
-    setupRecaptcha();
-  }, []);
+    if (activeTab === 'signup' && !otpSent) {
+      setupRecaptcha();
+    }
+  }, [activeTab, otpSent]);
 
   const onLogin = async (data: LoginData) => {
     setIsLoading(true);
@@ -160,7 +163,7 @@ export default function AuthForm() {
         });
         toast({
             title: "Failed to send OTP",
-            description: `Error: ${error.code}. Please check the phone number or your Firebase console settings. This feature requires the Phone Sign-In provider to be enabled.`,
+            description: `Error: ${error.message}. Please check the phone number or your Firebase console settings. This feature requires the Phone Sign-In provider to be enabled.`,
             variant: "destructive",
         });
     } finally {
@@ -386,5 +389,3 @@ export default function AuthForm() {
     </Tabs>
   );
 }
-
-    
