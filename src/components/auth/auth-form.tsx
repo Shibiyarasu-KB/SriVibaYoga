@@ -79,12 +79,19 @@ export default function AuthForm() {
     defaultValues: { email: "", phone: "" },
   });
 
-  useEffect(() => {
+  const setupRecaptcha = () => {
     if (!window.recaptchaVerifier) {
       window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
         size: "invisible",
+        'callback': () => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+        }
       });
     }
+  }
+
+  useEffect(() => {
+    setupRecaptcha();
   }, []);
 
   const onLogin = async (data: LoginData) => {
@@ -137,14 +144,9 @@ export default function AuthForm() {
     
     setIsLoading(true);
     
-    let formattedPhone = phoneField.trim();
-    if (!formattedPhone.startsWith('+')) {
-      formattedPhone = `+${formattedPhone}`;
-    }
-
     try {
         const appVerifier = window.recaptchaVerifier!;
-        const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
+        const confirmationResult = await signInWithPhoneNumber(auth, phoneField, appVerifier);
         window.confirmationResult = confirmationResult;
         setOtpSent(true);
         toast({ title: "OTP Sent", description: "An OTP has been sent to your phone number." });
@@ -152,11 +154,13 @@ export default function AuthForm() {
         // Reset reCAPTCHA on error
         window.recaptchaVerifier?.render().then((widgetId) => {
           // @ts-ignore
-          window.grecaptcha.reset(widgetId);
+          if (window.grecaptcha) {
+            window.grecaptcha.reset(widgetId);
+          }
         });
         toast({
             title: "Failed to send OTP",
-            description: "Please check the phone number or try again. Note: This form requires enabling Phone Sign-In in your Firebase console.",
+            description: `Error: ${error.code}. Please check the phone number or your Firebase console settings. This feature requires the Phone Sign-In provider to be enabled.`,
             variant: "destructive",
         });
     } finally {
@@ -382,3 +386,5 @@ export default function AuthForm() {
     </Tabs>
   );
 }
+
+    
