@@ -1,18 +1,15 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
   GoogleAuthProvider,
   signInWithPopup,
   sendSignInLinkToEmail,
   signInWithEmailAndPassword,
-  ConfirmationResult,
 } from "firebase/auth";
 import { auth, actionCodeSettings } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -47,7 +44,6 @@ const loginSchema = z.object({
 const signupSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   phone: z.string().regex(/^\+[1-9]\d{1,14}$/, { message: "Please enter a valid phone number including country code (e.g., +15551234567)." }),
-  otp: z.string().optional(),
   birthdate: z.date({ required_error: "A date of birth is required." }),
   organization: z.string().optional(),
 });
@@ -55,18 +51,11 @@ const signupSchema = z.object({
 type LoginData = z.infer<typeof loginSchema>;
 type SignupData = z.infer<typeof signupSchema>;
 
-declare global {
-  interface Window {
-    recaptchaVerifier?: RecaptchaVerifier;
-    confirmationResult?: ConfirmationResult;
-  }
-}
 
 export default function AuthForm() {
   const [activeTab, setActiveTab] = useState("login");
   const [isPasswordless, setIsPasswordless] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
@@ -79,23 +68,6 @@ export default function AuthForm() {
     resolver: zodResolver(signupSchema),
     defaultValues: { email: "", phone: "" },
   });
-
-  const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-        size: "invisible",
-        'callback': () => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-        }
-      });
-    }
-  }
-
-  useEffect(() => {
-    if (activeTab === 'signup' && !otpSent) {
-      setupRecaptcha();
-    }
-  }, [activeTab, otpSent]);
 
   const onLogin = async (data: LoginData) => {
     setIsLoading(true);
@@ -137,61 +109,20 @@ export default function AuthForm() {
     }
   };
 
-  const handleSendOtp = async () => {
-    const phoneField = signupForm.getValues("phone");
-    const isPhoneValid = await signupForm.trigger("phone");
-
-    if (!isPhoneValid) {
-      return;
-    }
-    
-    setIsLoading(true);
-    
-    try {
-        const appVerifier = window.recaptchaVerifier!;
-        const confirmationResult = await signInWithPhoneNumber(auth, phoneField, appVerifier);
-        window.confirmationResult = confirmationResult;
-        setOtpSent(true);
-        toast({ title: "OTP Sent", description: "An OTP has been sent to your phone number." });
-    } catch (error: any) {
-        // Reset reCAPTCHA on error
-        window.recaptchaVerifier?.render().then((widgetId) => {
-          // @ts-ignore
-          if (window.grecaptcha) {
-            window.grecaptcha.reset(widgetId);
-          }
-        });
-        toast({
-            title: "Failed to send OTP",
-            description: `Error: ${error.message}. Please check the phone number or your Firebase console settings. This feature requires the Phone Sign-In provider to be enabled.`,
-            variant: "destructive",
-        });
-    } finally {
-        setIsLoading(false);
-    }
-  };
-
   const onSignup = async (data: SignupData) => {
     setIsLoading(true);
-    if (!data.otp) {
-        signupForm.setError("otp", { message: "Please enter the OTP." });
-        setIsLoading(false);
-        return;
-    }
-
     try {
-        const result = await window.confirmationResult?.confirm(data.otp);
-        if (result?.user) {
-            // Here you would typically also save the extra user data (birthdate, organization, email) to Firestore.
-            toast({ title: "Account created successfully!" });
-            router.push("/dashboard");
-        } else {
-            throw new Error("Could not verify OTP.");
-        }
+      // NOTE: Here you would typically also save the extra user data (phone, birthdate) to Firestore
+      // associated with the email. This would be done in a temporary collection and finalized
+      // once the user clicks the sign-in link. For simplicity, we are just sending the link.
+      await sendSignInLinkToEmail(auth, data.email, actionCodeSettings);
+      window.localStorage.setItem('emailForSignIn', data.email);
+      toast({ title: "Check your email", description: "A verification link has been sent to your email address." });
+      router.push("/login/verify");
     } catch (error: any) {
         toast({
             title: "Sign up failed",
-            description: error.message,
+            description: `Error: ${error.message}.`,
             variant: "destructive",
         });
     } finally {
@@ -219,7 +150,6 @@ export default function AuthForm() {
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-      <div id="recaptcha-container"></div>
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="login">Login</TabsTrigger>
         <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -280,7 +210,7 @@ export default function AuthForm() {
                 <FormItem>
                   <FormLabel>Email address</FormLabel>
                   <FormControl>
-                    <Input placeholder="you@example.com" {...field} disabled={otpSent} />
+                    <Input placeholder="you@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -293,32 +223,12 @@ export default function AuthForm() {
                 <FormItem>
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
-                    <div className="flex gap-2">
-                      <Input placeholder="+15551234567" {...field} disabled={otpSent} />
-                      <Button type="button" onClick={handleSendOtp} disabled={isLoading || otpSent}>
-                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send OTP"}
-                      </Button>
-                    </div>
+                    <Input placeholder="+15551234567" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            {otpSent && (
-              <FormField
-                control={signupForm.control}
-                name="otp"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>OTP</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Enter the 6-digit code" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
             <FormField
               control={signupForm.control}
               name="birthdate"
@@ -363,7 +273,7 @@ export default function AuthForm() {
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={isLoading || !otpSent}>
+            <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Create Account
             </Button>
