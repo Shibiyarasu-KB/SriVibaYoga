@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
 const loginSchema = z.object({
   email: z.string().optional(),
@@ -201,77 +202,87 @@ export default function AuthForm() {
   const days = Array.from({ length: 31 }, (_, i) => i + 1);
 
   return (
-    <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+    <Card className="w-full">
       <div ref={recaptchaContainer}></div>
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="login">Login</TabsTrigger>
-        <TabsTrigger value="signup">Sign Up</TabsTrigger>
-      </TabsList>
-      <TabsContent value="login">
-        <Form {...loginForm}>
-          <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-6 pt-6">
-            <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-1">
-                <Button type="button" variant={loginMethod === 'password' ? 'primary' : 'ghost'} onClick={() => setLoginMethod('password')} className="h-8 text-xs">Password</Button>
-                <Button type="button" variant={loginMethod === 'link' ? 'primary' : 'ghost'} onClick={() => setLoginMethod('link')} className="h-8 text-xs">Email Link</Button>
-                <Button type="button" variant={loginMethod === 'phone' ? 'primary' : 'ghost'} onClick={() => setLoginMethod('phone')} className="h-8 text-xs">Phone OTP</Button>
-            </div>
+      <CardHeader>
+        <CardTitle>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">Login</TabsTrigger>
+              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Tabs value={activeTab}>
+          <TabsContent value="login">
+            <Form {...loginForm}>
+              <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-6">
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-1">
+                    <Button type="button" variant={loginMethod === 'password' ? 'default' : 'ghost'} onClick={() => setLoginMethod('password')} className="h-8 text-xs">Password</Button>
+                    <Button type="button" variant={loginMethod === 'link' ? 'default' : 'ghost'} onClick={() => setLoginMethod('link')} className="h-8 text-xs">Email Link</Button>
+                    <Button type="button" variant={loginMethod === 'phone' ? 'default' : 'ghost'} onClick={() => setLoginMethod('phone')} className="h-8 text-xs">Phone OTP</Button>
+                </div>
 
-            {loginMethod === 'password' && (
-              <>
-                <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-                <FormField control={loginForm.control} name="password" render={({ field }) => ( <FormItem> <FormLabel>Password</FormLabel> <FormControl> <Input type="password" placeholder="••••••••" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-              </>
-            )}
-            {loginMethod === 'link' && (
-              <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-            )}
-             {loginMethod === 'phone' && (
-              <>
-                <FormField control={loginForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} disabled={otpSent}/> </FormControl> <FormMessage /> </FormItem> )} />
-                {otpSent && <FormField control={loginForm.control} name="otp" render={({ field }) => ( <FormItem> <FormLabel>OTP</FormLabel> <FormControl> <Input placeholder="123456" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />}
-              </>
-            )}
+                {loginMethod === 'password' && (
+                  <>
+                    <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                    <FormField control={loginForm.control} name="password" render={({ field }) => ( <FormItem> <FormLabel>Password</FormLabel> <FormControl> <Input type="password" placeholder="••••••••" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                  </>
+                )}
+                {loginMethod === 'link' && (
+                  <FormField control={loginForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                )}
+                 {loginMethod === 'phone' && (
+                  <>
+                    <FormField control={loginForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} disabled={otpSent}/> </FormControl> <FormMessage /> </FormItem> )} />
+                    {otpSent && <FormField control={loginForm.control} name="otp" render={({ field }) => ( <FormItem> <FormLabel>OTP</FormLabel> <FormControl> <Input placeholder="123456" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />}
+                  </>
+                )}
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {loginMethod === 'password' ? 'Sign In' : loginMethod === 'link' ? 'Send Sign-in Link' : otpSent ? 'Verify OTP' : 'Send OTP'}
-            </Button>
-            {otpSent && <Button type="button" variant="link" onClick={() => setOtpSent(false)} disabled={isLoading}>Resend OTP</Button>}
-          </form>
-        </Form>
-      </TabsContent>
-      <TabsContent value="signup">
-        <Form {...signupForm}>
-          <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-6 pt-6">
-            <FormField control={signupForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-            <FormField control={signupForm.control} name="password" render={({ field }) => ( <FormItem> <FormLabel>Password</FormLabel> <FormControl> <Input type="password" placeholder="••••••••" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-            <FormField control={signupForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-            
-            <FormItem>
-              <FormLabel>Date of birth</FormLabel>
-              <div className="grid grid-cols-3 gap-2">
-                 <FormField control={signupForm.control} name="birthMonth" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Month" /> </SelectTrigger> </FormControl> <SelectContent> {months.map(m => <SelectItem key={m.value} value={String(m.value)}>{m.name}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-                 <FormField control={signupForm.control} name="birthDay" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Day" /> </SelectTrigger> </FormControl> <SelectContent> {days.map(d => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-                 <FormField control={signupForm.control} name="birthYear" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Year" /> </SelectTrigger> </FormControl> <SelectContent> {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
-              </div>
-            </FormItem>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {loginMethod === 'password' ? 'Sign In' : loginMethod === 'link' ? 'Send Sign-in Link' : otpSent ? 'Verify OTP' : 'Send OTP'}
+                </Button>
+                {otpSent && <Button type="button" variant="link" onClick={() => setOtpSent(false)} disabled={isLoading}>Resend OTP</Button>}
+              </form>
+            </Form>
+          </TabsContent>
+          <TabsContent value="signup">
+            <Form {...signupForm}>
+              <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-6">
+                <FormField control={signupForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={signupForm.control} name="password" render={({ field }) => ( <FormItem> <FormLabel>Password</FormLabel> <FormControl> <Input type="password" placeholder="••••••••" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={signupForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                
+                <FormItem>
+                  <FormLabel>Date of birth</FormLabel>
+                  <div className="grid grid-cols-3 gap-2">
+                     <FormField control={signupForm.control} name="birthMonth" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Month" /> </SelectTrigger> </FormControl> <SelectContent> {months.map(m => <SelectItem key={m.value} value={String(m.value)}>{m.name}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                     <FormField control={signupForm.control} name="birthDay" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Day" /> </SelectTrigger> </FormControl> <SelectContent> {days.map(d => <SelectItem key={d} value={String(d)}>{d}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                     <FormField control={signupForm.control} name="birthYear" render={({ field }) => ( <FormItem> <Select onValueChange={field.onChange} defaultValue={field.value}> <FormControl> <SelectTrigger> <SelectValue placeholder="Year" /> </SelectTrigger> </FormControl> <SelectContent> {years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)} </SelectContent> </Select> <FormMessage /> </FormItem> )} />
+                  </div>
+                </FormItem>
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Account
-            </Button>
-          </form>
-        </Form>
-      </TabsContent>
-      <div className="relative my-6">
-        <div className="absolute inset-0 flex items-center"> <span className="w-full border-t" /> </div>
-        <div className="relative flex justify-center text-xs uppercase"> <span className="bg-background px-2 text-muted-foreground"> Or continue with </span> </div>
-      </div>
-      <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
-        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.5 173.5 64.2L337.7 139.6C316.4 118.3 282.7 102 248 102c-73.4 0-134.3 61.5-134.3 137s60.9 137 134.3 137c76.1 0 124.2-54.5 129.2-120.5H248.8v-77h239.2c4.4 24.9 6.6 50.1 6.6 75.8z"></path></svg>}
-        Google
-      </Button>
-    </Tabs>
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Create Account
+                </Button>
+              </form>
+            </Form>
+          </TabsContent>
+        </Tabs>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center"> <span className="w-full border-t" /> </div>
+          <div className="relative flex justify-center text-xs uppercase"> <span className="bg-background px-2 text-muted-foreground"> Or continue with </span> </div>
+        </div>
+        <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
+          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.5 173.5 64.2L337.7 139.6C316.4 118.3 282.7 102 248 102c-73.4 0-134.3 61.5-134.3 137s60.9 137 134.3 137c76.1 0 124.2-54.5 129.2-120.5H248.8v-77h239.2c4.4 24.9 6.6 50.1 6.6 75.8z"></path></svg>}
+          Google
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 
