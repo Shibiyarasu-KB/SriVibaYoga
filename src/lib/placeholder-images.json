@@ -1,3 +1,82 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-bg",
+      "description": "A serene yoga pose with a beautiful sunset background.",
+      "imageUrl": "https://picsum.photos/seed/101/1920/1080",
+      "imageHint": "yoga sunset"
+    },
+    {
+      "id": "about-us",
+      "description": "Interior of a bright and airy yoga studio.",
+      "imageUrl": "https://picsum.photos/seed/102/800/600",
+      "imageHint": "yoga studio"
+    },
+    {
+      "id": "gallery-1",
+      "description": "A person in a tree pose in a forest.",
+      "imageUrl": "https://picsum.photos/seed/103/600/400",
+      "imageHint": "yoga forest"
+    },
+    {
+      "id": "gallery-2",
+      "description": "Close-up of yoga mats lined up in a studio.",
+      "imageUrl": "https://picsum.photos/seed/104/600/400",
+      "imageHint": "yoga mats"
+    },
+    {
+      "id": "gallery-3",
+      "description": "A group of people meditating in a class.",
+      "imageUrl": "https://picsum.photos/seed/105/600/400",
+      "imageHint": "yoga meditation"
+    },
+    {
+      "id": "gallery-4",
+      "description": "A person doing a warrior pose on a beach.",
+      "imageUrl": "https://picsum.photos/seed/106/600/400",
+      "imageHint": "yoga beach"
+    },
+    {
+      "id": "gallery-5",
+      "description": "A person in a downward dog pose.",
+      "imageUrl": "https://picsum.photos/seed/107/600/400",
+      "imageHint": "yoga pose"
+    },
+    {
+      "id": "gallery-6",
+      "description": "A serene garden with a zen feel.",
+      "imageUrl": "https://picsum.photos/seed/108/600/400",
+      "imageHint": "zen garden"
+    },
+    {
+      "id": "event-1",
+      "description": "A weekend yoga retreat in the mountains.",
+      "imageUrl": "https://picsum.photos/seed/109/600/400",
+      "imageHint": "yoga retreat"
+    },
+    {
+      "id": "event-2",
+      "description": "A workshop focused on sound bath healing.",
+      "imageUrl": "https://picsum.photos/seed/110/600/400",
+      "imageHint": "sound bath"
+    },
+    {
+      "id": "class-1-thumb",
+      "description": "Thumbnail for a Vinyasa Flow class.",
+      "imageUrl": "https://picsum.photos/seed/111/600/400",
+      "imageHint": "vinyasa yoga"
+    },
+    {
+      "id": "class-2-thumb",
+      "description": "Thumbnail for a Restorative Yoga class.",
+      "imageUrl": "https://picsum.photos/seed/112/600/400",
+      "imageHint": "restorative yoga"
+    },
+    {
+      "id": "class-3-thumb",
+      "description": "Thumbnail for a Power Yoga class.",
+      "imageUrl": "https://picsum.photos/seed/113/600/400",
+      "imageHint": "power yoga"
+    }
+  ]
 }
