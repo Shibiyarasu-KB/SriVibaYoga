@@ -47,7 +47,7 @@ const loginSchema = z.object({
 const signupSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-  phone: z.string().regex(/^\+[1-9]\d{1,14}$/, { message: "Please enter a valid phone number including country code (e.g., +15551234567)." }),
+  phone: z.string().optional(),
   birthDay: z.string().min(1, { message: "Day is required." }),
   birthMonth: z.string().min(1, { message: "Month is required." }),
   birthYear: z.string().min(1, { message: "Year is required." }),
@@ -170,11 +170,16 @@ export default function AuthForm() {
   const onSignup = async (data: SignupData) => {
     setIsLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       // NOTE: You would typically save extra user data (phone, birthdate) to Firestore here.
-      toast({ title: "Account created!", description: "You can now log in with your email and password." });
-      setActiveTab("login");
-      setLoginMethod("password");
+      
+      // Send verification email
+      await sendSignInLinkToEmail(auth, data.email, actionCodeSettings);
+      window.localStorage.setItem('emailForSignIn', data.email);
+      
+      toast({ title: "Account created!", description: "A verification link has been sent to your email." });
+      router.push("/login/verify");
+
     } catch (error: any) {
       toast({ title: "Sign up failed", description: `Error: ${error.message}.`, variant: "destructive" });
     } finally {
@@ -254,7 +259,7 @@ export default function AuthForm() {
               <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-6">
                 <FormField control={signupForm.control} name="email" render={({ field }) => ( <FormItem> <FormLabel>Email address</FormLabel> <FormControl> <Input placeholder="you@example.com" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                 <FormField control={signupForm.control} name="password" render={({ field }) => ( <FormItem> <FormLabel>Password</FormLabel> <FormControl> <Input type="password" placeholder="••••••••" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
-                <FormField control={signupForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
+                <FormField control={signupForm.control} name="phone" render={({ field }) => ( <FormItem> <FormLabel>Phone Number (Optional)</FormLabel> <FormControl> <Input placeholder="+15551234567" {...field} /> </FormControl> <FormMessage /> </FormItem> )} />
                 
                 <FormItem>
                   <FormLabel>Date of birth</FormLabel>
@@ -285,5 +290,3 @@ export default function AuthForm() {
     </Card>
   );
 }
-
-    
