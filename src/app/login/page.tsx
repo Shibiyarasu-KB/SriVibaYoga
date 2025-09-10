@@ -24,7 +24,7 @@ export default function LoginPage() {
             <path d="M19.5 19.5c-1.5-1.5-3-2-5-2s-3.5.5-5 2" />
             <path d="M4.5 19.5c1.5-1.5 3-2 5-2s3.5.5 5 2" />
           </svg>
-          <span className="text-3xl font-bold font-headline text-foreground">Zenith Yoga</span>
+          <span className="text-3xl font-bold font-headline text-foreground">SrivibhaYoga</span>
         </Link>
           <h2 className="mt-6 text-center text-3xl font-headline font-bold tracking-tight text-foreground">
             Sign in to your account

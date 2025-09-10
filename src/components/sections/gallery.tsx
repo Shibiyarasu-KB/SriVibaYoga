@@ -15,7 +15,7 @@ export default function GallerySection() {
             Moments of Zen
           </h2>
           <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-            A glimpse into our vibrant community and serene spaces. See the moments of peace, strength, and connection captured at Zenith Yoga.
+            A glimpse into our vibrant community and serene spaces. See the moments of peace, strength, and connection captured at SrivibhaYoga.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">

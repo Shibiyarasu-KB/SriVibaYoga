@@ -55,7 +55,7 @@ export default function Header() {
             <path d="M19.5 19.5c-1.5-1.5-3-2-5-2s-3.5.5-5 2" />
             <path d="M4.5 19.5c1.5-1.5 3-2 5-2s3.5.5 5 2" />
           </svg>
-          <span className="text-2xl font-bold font-headline text-foreground">Zenith Yoga</span>
+          <span className="text-2xl font-bold font-headline text-foreground">SrivibhaYoga</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">

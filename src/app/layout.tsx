@@ -6,8 +6,8 @@ import Header from '@/components/shared/header';
 import Footer from '@/components/shared/footer';
 
 export const metadata: Metadata = {
-  title: 'Zenith Yoga',
-  description: 'Find your balance and serenity with Zenith Yoga.',
+  title: 'SrivibhaYoga',
+  description: 'Find your balance and serenity with SrivibhaYoga.',
 };
 
 export default function RootLayout({

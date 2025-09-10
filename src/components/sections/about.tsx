@@ -13,7 +13,7 @@ export default function AboutSection() {
               Our Sanctuary
             </h2>
             <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              At Zenith Yoga, we believe in creating a serene and welcoming space where you can explore your practice, connect with your body and mind, and find a supportive community. Our philosophy is rooted in the idea that yoga is for everyone, regardless of age, experience, or ability.
+              At SrivibhaYoga, we believe in creating a serene and welcoming space where you can explore your practice, connect with your body and mind, and find a supportive community. Our philosophy is rooted in the idea that yoga is for everyone, regardless of age, experience, or ability.
             </p>
             <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
               Our experienced instructors are dedicated to guiding you on your journey, offering a diverse range of classes designed to nurture your growth and well-being.

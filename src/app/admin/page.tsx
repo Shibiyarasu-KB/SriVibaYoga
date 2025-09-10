@@ -36,7 +36,7 @@ export default function AdminPage() {
             Admin Dashboard
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Manage your Zenith Yoga content from here.
+            Manage your SrivibhaYoga content from here.
           </p>
         </header>
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
