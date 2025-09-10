@@ -45,7 +45,7 @@ const loginSchema = z.object({
 
 const signupSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  phone: z.string().min(10, { message: "Please enter a valid phone number." }),
+  phone: z.string().regex(/^\+?[1-9]\d{1,14}$/, { message: "Please enter a valid phone number including country code (e.g., +15551234567)." }),
   otp: z.string().optional(),
   birthdate: z.date({ required_error: "A date of birth is required." }),
   organization: z.string().optional(),
@@ -128,16 +128,23 @@ export default function AuthForm() {
   };
 
   const handleSendOtp = async () => {
+    const phoneField = signupForm.getValues("phone");
+    const isPhoneValid = await signupForm.trigger("phone");
+
+    if (!isPhoneValid) {
+      return;
+    }
+    
     setIsLoading(true);
-    const phone = signupForm.getValues("phone");
-    if (!phone) {
-        signupForm.setError("phone", { message: "Phone number is required." });
-        setIsLoading(false);
-        return;
+    
+    // Ensure phone number is in E.164 format
+    let formattedPhone = phoneField.replace(/[^0-9+]/g, '');
+    if (!formattedPhone.startsWith('+')) {
+      formattedPhone = `+${formattedPhone}`;
     }
 
     try {
-        const confirmationResult = await signInWithPhoneNumber(auth, `+${phone}`, window.recaptchaVerifier!);
+        const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, window.recaptchaVerifier!);
         window.confirmationResult = confirmationResult;
         setOtpSent(true);
         toast({ title: "OTP Sent", description: "An OTP has been sent to your phone number." });
@@ -275,7 +282,7 @@ export default function AuthForm() {
                   <FormLabel>Phone Number</FormLabel>
                   <FormControl>
                     <div className="flex gap-2">
-                      <Input placeholder="e.g. 15551234567" {...field} disabled={otpSent} />
+                      <Input placeholder="+15551234567" {...field} disabled={otpSent} />
                       <Button type="button" onClick={handleSendOtp} disabled={isLoading || otpSent}>
                         {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Send OTP"}
                       </Button>
