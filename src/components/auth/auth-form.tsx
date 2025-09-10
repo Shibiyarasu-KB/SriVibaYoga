@@ -45,7 +45,7 @@ const loginSchema = z.object({
 
 const signupSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
-  phone: z.string().regex(/^\+?[1-9]\d{1,14}$/, { message: "Please enter a valid phone number including country code (e.g., +15551234567)." }),
+  phone: z.string().regex(/^\+[1-9]\d{1,14}$/, { message: "Please enter a valid phone number including country code (e.g., +15551234567)." }),
   otp: z.string().optional(),
   birthdate: z.date({ required_error: "A date of birth is required." }),
   organization: z.string().optional(),
@@ -80,12 +80,12 @@ export default function AuthForm() {
   });
 
   useEffect(() => {
-    if (activeTab === 'signup' && !window.recaptchaVerifier) {
+    if (!window.recaptchaVerifier) {
       window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
         size: "invisible",
       });
     }
-  }, [activeTab]);
+  }, []);
 
   const onLogin = async (data: LoginData) => {
     setIsLoading(true);
@@ -137,21 +137,26 @@ export default function AuthForm() {
     
     setIsLoading(true);
     
-    // Ensure phone number is in E.164 format
-    let formattedPhone = phoneField.replace(/[^0-9+]/g, '');
+    let formattedPhone = phoneField.trim();
     if (!formattedPhone.startsWith('+')) {
       formattedPhone = `+${formattedPhone}`;
     }
 
     try {
-        const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, window.recaptchaVerifier!);
+        const appVerifier = window.recaptchaVerifier!;
+        const confirmationResult = await signInWithPhoneNumber(auth, formattedPhone, appVerifier);
         window.confirmationResult = confirmationResult;
         setOtpSent(true);
         toast({ title: "OTP Sent", description: "An OTP has been sent to your phone number." });
     } catch (error: any) {
+        // Reset reCAPTCHA on error
+        window.recaptchaVerifier?.render().then((widgetId) => {
+          // @ts-ignore
+          window.grecaptcha.reset(widgetId);
+        });
         toast({
             title: "Failed to send OTP",
-            description: error.message,
+            description: "Please check the phone number or try again. Note: This form requires enabling Phone Sign-In in your Firebase console.",
             variant: "destructive",
         });
     } finally {
