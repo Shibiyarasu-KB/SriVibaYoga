@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,8 +19,6 @@ export default function ConfirmPage() {
       if (isSignInWithEmailLink(auth, window.location.href)) {
         let email = window.localStorage.getItem("emailForSignIn");
         if (!email) {
-          // If email is not in storage, you can prompt the user for it.
-          // This can happen if they open the link on a different device.
           email = window.prompt("Please provide your email for confirmation");
         }
         
@@ -36,10 +35,16 @@ export default function ConfirmPage() {
           toast({ title: "Successfully signed in!" });
           router.push("/dashboard");
         } catch (error: any) {
-          setStatus(`Verification failed: ${error.message}`);
+          let description = "An unexpected error occurred. Please try again.";
+          if (error.code === 'auth/invalid-action-code') {
+            description = "This sign-in link is invalid or has expired. Please request a new one by trying to sign in again.";
+          } else if (error.message) {
+            description = error.message;
+          }
+          setStatus(`Verification failed: ${description}`);
           toast({
             title: "Sign-in failed",
-            description: error.message,
+            description: description,
             variant: "destructive",
           });
           router.push("/login");
